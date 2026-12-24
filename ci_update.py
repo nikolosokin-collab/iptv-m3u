@@ -51,6 +51,7 @@ SEED_PROXIES = [
 MV_BY_TVG = {
     "Channel5.ru": "5tv", "STS.ru": "sts", "RENTV.ru": "rentv",
     "Domashniy.ru": "dom", "Carousel.ru": "karusel", "Che.ru": "che",
+    "TVCentr.ru": "tvc",
 }
 RT_BY_TVG = {
     "TNT.ru": "tnt", "Friday.ru": "friday", "TV3.ru": "tv3",
