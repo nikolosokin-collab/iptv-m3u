@@ -112,7 +112,7 @@ def mv_url(key):
     a, b, slug, ver = MV[key]
     api = (f"https://media.mediavitrina.ru/balancer/v3/{a}/{b}/streams.json"
            f"?application_id={slug}&player_referer_hostname=player.mediavitrina.ru&egress_version_id={ver}")
-    js = json.loads(fetch(api, {"Referer": "https://player.mediavitrina.ru/", "Origin": "https://player.mediavitrina.ru"}, proxy=PROXY).decode("utf-8", "replace"))
+    js = json.loads(fetch(api, {"Referer": "https://player.mediavitrina.ru/", "Origin": "https://player.mediavitrina.ru"}, timeout=(12 if PROXY else 20), proxy=PROXY).decode("utf-8", "replace"))
     hls = js.get("hls") or []
     if not hls:
         raise RuntimeError("нет hls в ответе балансера")
@@ -125,7 +125,7 @@ def mv_url(key):
 
 def rt_url(key):
     vid = RT[key]
-    js = fetch(f"https://rutube.ru/api/play/options/{vid}/?format=json", {"Referer": "https://rutube.ru/"}, proxy=PROXY).decode("utf-8", "replace")
+    js = fetch(f"https://rutube.ru/api/play/options/{vid}/?format=json", {"Referer": "https://rutube.ru/"}, timeout=(12 if PROXY else 20), proxy=PROXY).decode("utf-8", "replace")
     js = js.replace("\\u0026", "&").replace("\\/", "/")
     urls = sorted(set(re.findall(r'https?://[^"\\]+?\.m3u8[^"\\]*', js)))
     if not urls:
@@ -147,8 +147,11 @@ def read_existing(path):
     return res
 
 
-def build(verbose=False):
-    """Пересобирает personal.m3u и personal_no_tokens.m3u. Возвращает список сообщений."""
+def build(verbose=False, resolved=None):
+    """Пересобирает personal.m3u и personal_no_tokens.m3u. Возвращает список сообщений.
+    resolved: необязательный словарь {tvg-id: url} — уже полученные токен-ссылки
+    (например, добытые ci_update.py через разные российские прокси)."""
+    resolved = resolved or {}
     msgs = []
     old = read_existing(M3U)
     m3u = ["#EXTM3U"]
@@ -170,9 +173,9 @@ def build(verbose=False):
                         url = val
                         msgs.append(f"{name}: источник недоступен ({e})")
             elif kind == "mv":
-                url = mv_url(val)
+                url = resolved.get(tvg_id) or mv_url(val)
             elif kind == "rt":
-                url = rt_url(val)
+                url = resolved.get(tvg_id) or rt_url(val)
         except Exception as e:
             url = old.get(tvg_id)
             msgs.append(f"{name}: ошибка обновления ({e})" + (", оставлена прежняя ссылка" if url else ""))
