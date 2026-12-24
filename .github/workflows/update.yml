@@ -16,6 +16,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       PYTHONUTF8: "1"
     steps:
@@ -27,8 +28,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Rebuild playlist
-        run: python build_playlist.py
+      - name: Rebuild playlist via free RU proxy
+        run: python ci_update.py
 
       - name: Commit and push changes
         run: |
