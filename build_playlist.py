@@ -13,13 +13,15 @@
 Готовые файлы копируются в O:\\ (если диск есть).
 """
 import datetime
+import gzip
+import html as _html
 import json
 import os
 import re
 import ssl
 import sys
+import urllib.parse as _up
 import urllib.request
-import gzip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 M3U = os.path.join(HERE, "personal.m3u")
@@ -63,7 +65,7 @@ CHANNELS = [
  ("RussiaK.ru", "Культура HD", "https://i.imgur.com/S12gaLc.png", ("static", "https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8"), "до 1920x1080", "Официальный «Смотрим» (VGTRK), МСК"),
  ("STS.ru", "СТС HD", "https://i.imgur.com/y9bpqUD.png", ("mv", "sts"), "1920x1080", "Официальный поток mediavitrina (ctc.ru); токен ~7 дней"),
  ("RENTV.ru", "РЕН ТВ HD", "https://i.imgur.com/18TAzYV.png", ("mv", "rentv"), "1920x1080", "Официальный поток mediavitrina (ren.tv); токен ~7 дней"),
- ("OTR.ru", "ОТР (576p)", "https://i.imgur.com/QyZvT3e.png", ("static", "https://flussonic.mkpnet.ru/tv-22ed9087cd194d2b/video.m3u8"), "720x576", "IPTV-поток, МСК"),
+ ("OTR.ru", "ОТР HD", "https://i.imgur.com/QyZvT3e.png", ("otr", ""), "1280x720", "Официальный поток otr-online.ru/online (webcaster), МСК; ссылка с токеном ~12 ч, обновляется автоматически"),
  ("TNT.ru", "ТНТ HD", "https://i.imgur.com/1WqIPOB.png", ("rt", "tnt"), "1920x1080", "Официальный поток Rutube (прямой эфир ТНТ), МСК"),
  ("Domashniy.ru", "Домашний HD", "https://i.imgur.com/e8wlMIt.png", ("mv", "dom"), "1920x1080", "Официальный поток mediavitrina (domashniy.ru); токен ~7 дней"),
  ("Russia24.ru", "Россия 24 HD", "https://i.imgur.com/tpqsFzm.png", ("static", "https://live.smotrim.ru/vgtrk/0/russia24-hd/index.m3u8"), "1920x1080", "Официальный «Смотрим» (VGTRK), МСК"),
@@ -135,6 +137,38 @@ def rt_url(key):
     return urls[0]
 
 
+def otr_url():
+    """Официальный поток ОТР с otr-online.ru/online (плеер webcaster).
+    Ссылка на m3u8 содержит одноразовый токен, живущий ~12 часов, поэтому
+    берётся заново при каждой пересборке: страница online -> iframe webcaster ->
+    feed/start -> media/start -> m3u8 (до 1280x720, без geo-заглушек)."""
+    t = (15 if PROXY else 20)
+    page = fetch("https://otr-online.ru/online/", timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    m = re.search(r'https://otr\.webcaster\.pro/schedule\?[^"\'\s<>]+', page)
+    if not m:
+        raise RuntimeError("не найден iframe webcaster на otr-online.ru/online")
+    sched_url = _html.unescape(m.group(0))
+    sched = fetch(sched_url, {"Referer": "https://otr-online.ru/"}, timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    m = re.search(r'https://bl\.webcaster\.pro/feed/start/[^"\'\s<>]+', sched)
+    if not m:
+        raise RuntimeError("не найден feed/start в webcaster")
+    feed_url = _up.unquote(_html.unescape(m.group(0)))
+    feed = fetch(feed_url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    m = re.search(r'https://bl\.webcaster\.pro/media/start/[^\]<\s"\']+', feed)
+    if not m:
+        raise RuntimeError("не найден media/start в feed webcaster")
+    media_url = _up.unquote(m.group(0))
+    media = fetch(media_url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    m = re.search(r'https://bl\.webcaster\.pro/media/[^\]<\s"\']+\.m3u8[^\]<\s"\']*', media)
+    if not m:
+        raise RuntimeError("не найден m3u8 в ответе webcaster")
+    url = _html.unescape(_up.unquote(m.group(0)))
+    master = fetch(url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    if "#EXTM3U" not in master:
+        raise RuntimeError("webcaster вернул не m3u8")
+    return url
+
+
 def read_existing(path):
     """tvg-id -> url из текущего плейлиста (как запасной вариант при сбое)."""
     res = {}
@@ -178,6 +212,8 @@ def build(verbose=False, resolved=None):
                 url = resolved.get(tvg_id) or mv_url(val)
             elif kind == "rt":
                 url = resolved.get(tvg_id) or rt_url(val)
+            elif kind == "otr":
+                url = resolved.get(tvg_id) or otr_url()
         except Exception as e:
             url = old.get(tvg_id)
             msgs.append(f"{name}: ошибка обновления ({e})" + (", оставлена прежняя ссылка" if url else ""))
