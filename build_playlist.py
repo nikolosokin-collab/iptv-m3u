@@ -106,6 +106,10 @@ def mv_url(key):
     hls = js.get("hls") or []
     if not hls:
         raise RuntimeError("нет hls в ответе балансера")
+    if "georestrictions" in hls[0]:
+        # с зарубежного IP (например, GitHub Actions) mediavitrina отдаёт
+        # заглушку georestrictions вместо рабочего потока
+        raise RuntimeError("mediavitrina вернула geo-заглушку (нужен российский IP)")
     return hls[0]
 
 
