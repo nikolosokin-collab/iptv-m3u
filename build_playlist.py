@@ -30,6 +30,10 @@ CTX.verify_mode = ssl.CERT_NONE
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 
+# Если задан (например, из ci_update.py для GitHub Actions) — запросы к API
+# mediavitrina/Rutube идут через этот HTTP-прокси: "ip:port".
+PROXY = None
+
 MV = {
     "5tv": ("tv5", "5tv", "5tv_web", "18724871"),
     "sts": ("ctc", "ctc", "ctcmedia_web", "18785895"),
@@ -86,12 +90,18 @@ NO_TOKEN_REPLACE = {
 }
 
 
-def fetch(url, headers=None, timeout=20, limit=400000):
+def fetch(url, headers=None, timeout=20, limit=400000, proxy=None):
     h = {"User-Agent": UA, "Accept": "*/*"}
     if headers:
         h.update(headers)
     req = urllib.request.Request(url, headers=h)
-    with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
+    if proxy:
+        ph = "http://" + proxy
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": ph, "https": ph}))
+        cm = opener.open(req, timeout=timeout)
+    else:
+        cm = urllib.request.urlopen(req, timeout=timeout, context=CTX)
+    with cm as r:
         raw = r.read(limit)
         if r.headers.get("Content-Encoding") == "gzip":
             raw = gzip.decompress(raw)
@@ -102,7 +112,7 @@ def mv_url(key):
     a, b, slug, ver = MV[key]
     api = (f"https://media.mediavitrina.ru/balancer/v3/{a}/{b}/streams.json"
            f"?application_id={slug}&player_referer_hostname=player.mediavitrina.ru&egress_version_id={ver}")
-    js = json.loads(fetch(api, {"Referer": "https://player.mediavitrina.ru/", "Origin": "https://player.mediavitrina.ru"}).decode("utf-8", "replace"))
+    js = json.loads(fetch(api, {"Referer": "https://player.mediavitrina.ru/", "Origin": "https://player.mediavitrina.ru"}, proxy=PROXY).decode("utf-8", "replace"))
     hls = js.get("hls") or []
     if not hls:
         raise RuntimeError("нет hls в ответе балансера")
@@ -115,7 +125,7 @@ def mv_url(key):
 
 def rt_url(key):
     vid = RT[key]
-    js = fetch(f"https://rutube.ru/api/play/options/{vid}/?format=json", {"Referer": "https://rutube.ru/"}).decode("utf-8", "replace")
+    js = fetch(f"https://rutube.ru/api/play/options/{vid}/?format=json", {"Referer": "https://rutube.ru/"}, proxy=PROXY).decode("utf-8", "replace")
     js = js.replace("\\u0026", "&").replace("\\/", "/")
     urls = sorted(set(re.findall(r'https?://[^"\\]+?\.m3u8[^"\\]*', js)))
     if not urls:
