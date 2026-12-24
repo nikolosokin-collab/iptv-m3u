@@ -145,8 +145,10 @@ def resolve_via_proxies(proxies, kind, key, deadline):
                     if "georestrictions" in u:
                         continue
                     return u
-                else:
+                elif kind == "rt":
                     return build_playlist.rt_url(key)
+                else:
+                    return build_playlist.otr_url()
             except Exception:
                 continue
     return None
@@ -199,10 +201,18 @@ def main():
             if u:
                 resolved[tvg_id] = u
                 print(f"  resolved {tvg_id} via proxy (Rutube)", flush=True)
+        # ОТР (webcaster, токен ~12 ч)
+        deadline = t0 + 780
+        u = resolve_via_proxies(order, "otr", "", deadline)
+        if u:
+            resolved["OTR.ru"] = u
+            print("  resolved OTR.ru via proxy", flush=True)
+        else:
+            print("  OTR.ru: прокси не сработали, попробуем напрямую при сборке", flush=True)
     build_playlist.PROXY = None
     msgs = build_playlist.build(resolved=resolved)
     print("\n".join(msgs))
-    print(f"resolved via proxies: {len(resolved)}/11, total {time.time()-t0:.0f}s", flush=True)
+    print(f"resolved via proxies: {len(resolved)}/12, total {time.time()-t0:.0f}s", flush=True)
     return 0
 
 
