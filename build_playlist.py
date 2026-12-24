@@ -41,6 +41,7 @@ MV = {
     "dom": ("dom", "domashniy", "dom_web", "18724869"),
     "karusel": ("karusel", "karusel", "ao___karusel____web", "18727003"),
     "che": ("che", "che", "che_web", "18724867"),
+    "tvc": ("default_2026", "tvc", "tvc_web", "18837117"),
 }
 RT = {
     "tnt": "546602986e6a424d74d594876ddb3f04",
@@ -58,7 +59,7 @@ CHANNELS = [
  ("MatchTV.ru", "МАТЧ! HD", "https://iptvx.one/picons/match-tv.png", ("static", "https://bl.video.matchtv.ru/media/playlist/free_d46d0cf1712c0542ec7fd4f0808f600a_hd/17_89756005/1080/e6bef86de8a133cd7b27deb040758a00/4796141934.m3u8"), "1280x720", "Официальный бесплатный поток matchtv.ru, МСК"),
  ("NTV.ru", "НТВ HD", "https://i.imgur.com/DtQX5P2.png", ("static", "https://cdn.ntv.ru/ntv0/playlist.m3u8"), "1920x1080", "Официальный CDN НТВ, ntv0 = +0 МСК"),
  ("Channel5.ru", "Пятый канал HD", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/5-tv_logo_%282023%29.svg/960px-5-tv_logo_%282023%29.svg.png", ("mv", "5tv"), "1920x1080", "Официальный поток mediavitrina (5tv.ru); токен ~7 дней"),
- ("TVCentr.ru", "ТВ Центр (480p)", "https://i.imgur.com/ZP0D6Rd.png", ("static", "https://tvc-hls.cdnvideo.ru/tvc-res/smil:vd9221.smil/playlist.m3u8"), "854x480", "Официальный CDN ТВ Центр, МСК"),
+ ("TVCentr.ru", "ТВ Центр HD", "https://i.imgur.com/ZP0D6Rd.png", ("mv", "tvc"), "1920x1080", "Официальный поток mediavitrina (tvc.ru/Live); токен ~7 дней"),
  ("RussiaK.ru", "Культура HD", "https://i.imgur.com/S12gaLc.png", ("static", "https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8"), "до 1920x1080", "Официальный «Смотрим» (VGTRK), МСК"),
  ("STS.ru", "СТС HD", "https://i.imgur.com/y9bpqUD.png", ("mv", "sts"), "1920x1080", "Официальный поток mediavitrina (ctc.ru); токен ~7 дней"),
  ("RENTV.ru", "РЕН ТВ HD", "https://i.imgur.com/18TAzYV.png", ("mv", "rentv"), "1920x1080", "Официальный поток mediavitrina (ren.tv); токен ~7 дней"),
@@ -87,6 +88,7 @@ NO_TOKEN_REPLACE = {
     "Domashniy.ru": ("Домашний (576p)", "http://flussonic.mkpnet.ru/tv-b515ccce67923f8a/video.m3u8"),
     "Carousel.ru": ("Карусель (576p)", "https://stream.russian-tv.com/stream?channel=karusel"),
     "Che.ru": ("Че (450p)", "https://zabava-htlive.cdn.ngenix.net/hls/CH_PERETZ/variant.m3u8"),
+    "TVCentr.ru": ("ТВ Центр (480p)", "https://tvc-hls.cdnvideo.ru/tvc-res/smil:vd9221.smil/playlist.m3u8"),
 }
 
 
