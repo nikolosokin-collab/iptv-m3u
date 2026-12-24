@@ -1,14 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Обёртка для GitHub Actions: находит бесплатный российский HTTP-прокси,
-проверяет через него API mediavitrina (и, если повезёт, Rutube), пересобирает
-плейлист через этот прокси. Прокси используется ТОЛЬКО для запросов токенов
-(mediavitrina/Rutube), проверка статических ссылок идёт напрямую.
-Если ни один прокси не подошёл — пересобирает напрямую (прежние ссылки сохраняются)."""
+"""Обёртка для GitHub Actions: бесплатные российские HTTP-прокси.
+
+1. Скачивает свежие списки RU-прокси (proxyscrape, proxy-list.download,
+   proxifly RU, geonode) + добавляет несколько ранее рабочих «запасных».
+2. Проверяет прокси запросом к API mediavitrina (и Rutube).
+3. Для каждого токен-канала (6 mediavitrina + 5 Rutube) пытается получить
+   свежую ссылку через рабочие прокси по очереди (если один прокси «моргнул» —
+   пробует следующий). Прокси используются ТОЛЬКО для API токенов.
+4. Пересобирает плейлист; если канал не удалось обновить — остаётся прежняя
+   ссылка (build_playlist.py)."""
 import json
 import os
 import random
 import re
-import ssl
 import sys
 import time
 import urllib.request
@@ -36,6 +40,23 @@ SOURCES = [
     "https://proxylist.geonode.com/api/proxy-list?limit=200&page=1&sort_by=lastChecked&sort_type=desc&country=RU&protocols=http%2Chttps",
 ]
 
+# Ранее проверенные рабочие RU-прокси (могут уже не работать — просто пробуем первыми)
+SEED_PROXIES = [
+    "85.175.232.22:7999", "81.23.179.135:3128", "188.235.21.247:8080",
+    "195.190.107.62:3389", "91.203.242.66:222", "87.76.1.80:8080",
+    "109.195.39.103:7522", "5.17.10.172:8080",
+]
+
+# tvg-id -> ключ в build_playlist.MV / build_playlist.RT
+MV_BY_TVG = {
+    "Channel5.ru": "5tv", "STS.ru": "sts", "RENTV.ru": "rentv",
+    "Domashniy.ru": "dom", "Carousel.ru": "karusel", "Che.ru": "che",
+}
+RT_BY_TVG = {
+    "TNT.ru": "tnt", "Friday.ru": "friday", "TV3.ru": "tv3",
+    "Subbota.ru": "subbota", "TNT4.ru": "tnt4",
+}
+
 
 def direct_fetch(url, timeout=20):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -56,8 +77,8 @@ def proxy_fetch(proxy, url, headers=None, timeout=8):
 
 
 def get_candidates():
-    out = []
-    seen = set()
+    out = list(SEED_PROXIES)
+    seen = set(out)
 
     def add(p):
         if p not in seen:
@@ -110,55 +131,77 @@ def test_proxy(proxy):
     return res
 
 
+def resolve_via_proxies(proxies, kind, key, deadline):
+    """Пытается получить ссылку для канала через прокси по очереди (2 круга)."""
+    for rnd in range(2):
+        for cand in proxies:
+            if time.time() > deadline:
+                return None
+            build_playlist.PROXY = cand
+            try:
+                if kind == "mv":
+                    u = build_playlist.mv_url(key)
+                    if "georestrictions" in u:
+                        continue
+                    return u
+                else:
+                    return build_playlist.rt_url(key)
+            except Exception:
+                continue
+    return None
+
+
 def main():
     t0 = time.time()
     cands = get_candidates()
     print(f"RU proxy candidates: {len(cands)}", flush=True)
-    random.shuffle(cands)
+    # сначала seed-прокси, потом перемешанные свежие
+    head = cands[:len(SEED_PROXIES)]
+    tail = cands[len(SEED_PROXIES):]
+    random.shuffle(tail)
+    cands = head + tail
+
     working = []
+    tested = 0
     batch_size = 24
     for i in range(0, len(cands), batch_size):
         batch = cands[i:i + batch_size]
+        tested += len(batch)
         with ThreadPoolExecutor(max_workers=batch_size) as ex:
             for r in ex.map(test_proxy, batch):
                 if r["mv"]:
                     working.append(r)
                     print(f"  proxy ok: {r['proxy']} (Rutube: {r['rt']})", flush=True)
         both = [r for r in working if r["rt"]]
-        if (len(both) >= 1 and len(working) >= 2) or time.time() - t0 > 100:
+        if (len(working) >= 4 and len(both) >= 1) or time.time() - t0 > 110 or tested >= 120:
             break
     both = [r for r in working if r["rt"]]
     only_mv = [r for r in working if not r["rt"]]
     order = [r["proxy"] for r in both + only_mv]
-    print(f"proxy test done in {time.time()-t0:.0f}s: working={len(working)}, with Rutube={len(both)}", flush=True)
+    print(f"proxy test done in {time.time()-t0:.0f}s (tested {tested}): working={len(working)}, with Rutube={len(both)}", flush=True)
 
-    good = None
-    for cand in order[:4]:
-        build_playlist.PROXY = cand
-        print("checking all mediavitrina channels via", cand, flush=True)
-        ok = True
-        for key in build_playlist.MV:
-            try:
-                u = build_playlist.mv_url(key)
-                if "georestrictions" in u:
-                    ok = False
-                    break
-            except Exception as e:
-                print("   fail", key, str(e)[:70], flush=True)
-                ok = False
-                break
-        if ok:
-            good = cand
-            break
-    if good:
-        build_playlist.PROXY = good
-        print("USING RU PROXY:", good, flush=True)
-    else:
-        build_playlist.PROXY = None
-        print("NO PROXY PASSED ALL MEDIAVITRINA CHANNELS — direct build, old links kept", flush=True)
-
-    msgs = build_playlist.build()
+    resolved = {}
+    if order:
+        # 6 каналов mediavitrina — важно обновить
+        for tvg_id, key in MV_BY_TVG.items():
+            deadline = t0 + 600
+            u = resolve_via_proxies(order, "mv", key, deadline)
+            if u:
+                resolved[tvg_id] = u
+                print(f"  resolved {tvg_id} via proxy", flush=True)
+            else:
+                print(f"  NOT resolved {tvg_id} (old link kept)", flush=True)
+        # 5 каналов Rutube (их токены живут до 2036, но если получится — обновим)
+        for tvg_id, key in RT_BY_TVG.items():
+            deadline = t0 + 720
+            u = resolve_via_proxies(order, "rt", key, deadline)
+            if u:
+                resolved[tvg_id] = u
+                print(f"  resolved {tvg_id} via proxy (Rutube)", flush=True)
+    build_playlist.PROXY = None
+    msgs = build_playlist.build(resolved=resolved)
     print("\n".join(msgs))
+    print(f"resolved via proxies: {len(resolved)}/11, total {time.time()-t0:.0f}s", flush=True)
     return 0
 
 
