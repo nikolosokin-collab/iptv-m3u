@@ -36,6 +36,36 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 # mediavitrina/Rutube идут через этот HTTP-прокси: "ip:port".
 PROXY = None
 
+# EPG (XMLTV): общий гид iptvx.one (редирект на doas.top/epg_lite.xml.gz).
+# tvg-id в плейлисте соответствуют ID каналов в этом EPG.
+EPG_URL = "https://doas.top/epg_lite.xml.gz"
+EPG_IDS = {
+    "ChannelOne.ru": "pervy",
+    "Russia1.ru": "rossia1",
+    "MatchTV.ru": "match-tv",
+    "NTV.ru": "ntv",
+    "Channel5.ru": "5kanal-ru",
+    "TVCentr.ru": "tvcentr",
+    "RussiaK.ru": "kultura",
+    "STS.ru": "sts",
+    "RENTV.ru": "rentv",
+    "OTR.ru": "otr",
+    "TNT.ru": "tnt",
+    "Domashniy.ru": "domashny",
+    "Russia24.ru": "rossia-24",
+    "Friday.ru": "piatnica",
+    "TV3.ru": "tv3-ru",
+    "Carousel.ru": "karusel",
+    "Zvezda.ru": "zvezda",
+    "Che.ru": "che",
+    "U.ru": "yu",
+    "2x2.ru": "2na2",
+    "Subbota.ru": "super",
+    "Solnce.ru": "solnce",
+    "Mir.ru": "mir",
+    "TNT4.ru": "tnt4",
+}
+
 MV = {
     "5tv": ("tv5", "5tv", "5tv_web", "18724871"),
     "sts": ("ctc", "ctc", "ctcmedia_web", "18785895"),
@@ -190,8 +220,9 @@ def build(verbose=False, resolved=None):
     resolved = resolved or {}
     msgs = []
     old = read_existing(M3U)
-    m3u = ["#EXTM3U"]
-    nt = ["#EXTM3U"]
+    header = f'#EXTM3U x-tvg-url="{EPG_URL}" url-tvg="{EPG_URL}"'
+    m3u = [header]
+    nt = [header]
     for tvg_id, name, logo, src, quality, note in CHANNELS:
         kind, val = src
         url = None
@@ -220,11 +251,12 @@ def build(verbose=False, resolved=None):
         if not url:
             msgs.append(f"{name}: НЕТ ссылки — канал пропущен")
             continue
-        m3u.append(f'#EXTINF:-1 tvg-id="{tvg_id}" tvg-name="{name}" tvg-logo="{logo}" group-title="Центральные",{name}')
+        eid = EPG_IDS.get(tvg_id, tvg_id)
+        m3u.append(f'#EXTINF:-1 tvg-id="{eid}" tvg-name="{name}" tvg-logo="{logo}" group-title="Центральные",{name}')
         m3u.append(url)
         if tvg_id in NO_TOKEN_REPLACE:
             nname, nurl = NO_TOKEN_REPLACE[tvg_id]
-            nt.append(f'#EXTINF:-1 tvg-id="{tvg_id}" tvg-name="{nname}" tvg-logo="{logo}" group-title="Центральные",{nname}')
+            nt.append(f'#EXTINF:-1 tvg-id="{eid}" tvg-name="{nname}" tvg-logo="{logo}" group-title="Центральные",{nname}')
             nt.append(nurl)
         else:
             nt.append(m3u[-2]); nt.append(url)
