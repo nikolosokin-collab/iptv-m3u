@@ -3,47 +3,47 @@
 https://edge02.1internet.tv/dash-live2/streams/1tv-dvr/1tvdash.mpd
 #EXTINF:-1 tvg-id="rossia1" tvg-name="Россия 1 HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Russia-1.svg/960px-Russia-1.svg.png" group-title="Центральные",Россия 1 HD
 https://live-gtrk.smotrim.ru/vgtrk/0/russia1-hd/index.m3u8
-#EXTINF:-1 tvg-id="match-tv" tvg-name="МАТЧ! HD" tvg-logo="https://ngrch.github.io/iptv/logos/match.png" group-title="Центральные",МАТЧ! HD
+#EXTINF:-1 tvg-id="match-tv" tvg-name="МАТЧ! HD" tvg-logo="https://raw.githubusercontent.com/nikolosokin-collab/iptv-m3u/main/logos/match.png" group-title="Центральные",МАТЧ! HD
 https://bl.video.matchtv.ru/media/playlist/free_d46d0cf1712c0542ec7fd4f0808f600a_hd/17_89756005/1080/e6bef86de8a133cd7b27deb040758a00/4796141934.m3u8
 #EXTINF:-1 tvg-id="ntv" tvg-name="НТВ HD" tvg-logo="https://i.imgur.com/DtQX5P2.png" group-title="Центральные",НТВ HD
 https://cdn.ntv.ru/ntv0/playlist.m3u8
-#EXTINF:-1 tvg-id="5kanal-ru" tvg-name="Пятый канал HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/5-tv_logo_%282023%29.svg/960px-5-tv_logo_%282023%29.svg.png" group-title="Центральные",Пятый канал HD
-https://edge08d.mediavitrina.ru/hls-livef8/5tv/index.m3u8?token=v2.d-L97UaoG-5Btoyzqdl8eYjwFZ7Oyyhe9lygNNadVBY.5qD3GfpCkRf2o2IEa5mXhO279NkWJ93TCJoxawNnEfc.1798818933.762cebde0ec0a10d9601620da3063100
+#EXTINF:-1 tvg-id="5kanal-ru" tvg-name="Пятый канал (576p)" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/5-tv_logo_%282023%29.svg/960px-5-tv_logo_%282023%29.svg.png" group-title="Центральные",Пятый канал (576p)
+https://flussonic.mkpnet.ru/tv-a5ff8c7a86c8b951/video.m3u8
 #EXTINF:-1 tvg-id="tvcentr" tvg-name="ТВ Центр HD" tvg-logo="https://i.imgur.com/ZP0D6Rd.png" group-title="Центральные",ТВ Центр HD
-https://edge07d.mediavitrina.ru/hls-livef6/tvc/index.m3u8?token=v2.ZOuzKVQ9Hg8OqfZoCaNS_4QTNMPxII6Vfvz6IQPrJjQ.0JjBPEfWfyEVA-nqZm7OKXGAfQz3mwOW9HreQtCJBe8.1798818933.66cee58ff2e46a4448ea170d21ba0b9c
+https://fs.uplink.kz/tvc/mono.m3u8?token=onlinetv
 #EXTINF:-1 tvg-id="kultura" tvg-name="Культура HD" tvg-logo="https://i.imgur.com/S12gaLc.png" group-title="Центральные",Культура HD
 https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8
-#EXTINF:-1 tvg-id="sts" tvg-name="СТС HD" tvg-logo="https://i.imgur.com/y9bpqUD.png" group-title="Центральные",СТС HD
-https://edge06r.mediavitrina.ru/hls-livef5/ctc/index.m3u8?token=v2.gztY157RLjc3xSjccl1Cc1QTLRKH1PihcP-86QOF1Co.X6Ym_uWCPEb-5qWlV8We5MbCPeJIKBQ_vLcYwPdVdnY.1798818933.3f2ce32499ebe75d4269558167131d97
-#EXTINF:-1 tvg-id="rentv" tvg-name="РЕН ТВ HD" tvg-logo="https://i.imgur.com/18TAzYV.png" group-title="Центральные",РЕН ТВ HD
-https://edge04p.mediavitrina.ru/hls-livef6/ren-tv/index.m3u8?token=v2.9CysIckWqwXikWQ34pQgcSaI-HStXuJDU_C4ELkZQlo.sTveIGs8k1KAdAH5CTUaNlA5NMNwVN8rPB2XheL-ZNw.1798818933.c37f3f1e5c8c2d077c66166b1eb5c5bc
+#EXTINF:-1 tvg-id="sts" tvg-name="СТС (576p)" tvg-logo="https://i.imgur.com/y9bpqUD.png" group-title="Центральные",СТС (576p)
+http://tshift-1.telecoma.tv/sts/index.m3u8
+#EXTINF:-1 tvg-id="rentv" tvg-name="РЕН ТВ (576p)" tvg-logo="https://i.imgur.com/18TAzYV.png" group-title="Центральные",РЕН ТВ (576p)
+http://185.23.80.23:8080/REN/index.m3u8
 #EXTINF:-1 tvg-id="otr" tvg-name="ОТР HD" tvg-logo="https://i.imgur.com/QyZvT3e.png" group-title="Центральные",ОТР HD
-https://bl.webcaster.pro/media/start/free_b21cbfeec1a09d5cc81f1d784c3cf5f4/5_2972636396/26d8e202f7888b21e1ed375ca4ac30c6/1798257334.m3u8?sr=65&seek=1798210200&
+https://bl.webcaster.pro/media/start/free_b21cbfeec1a09d5cc81f1d784c3cf5f4/5_2972636396/d72f09e238de4c9813ba073436951ba4/1798259699.m3u8?sr=65&seek=1798212600&
 #EXTINF:-1 tvg-id="tnt" tvg-name="ТНТ HD" tvg-logo="https://i.imgur.com/1WqIPOB.png" group-title="Центральные",ТНТ HD
-https://bl.rutube.ru/livestream/546602986e6a424d74d594876ddb3f04/index.m3u8?s=FeNDIsbudSuZEq4NulNTqg&e=2098214134&scheme=https
-#EXTINF:-1 tvg-id="domashny" tvg-name="Домашний HD" tvg-logo="https://i.imgur.com/e8wlMIt.png" group-title="Центральные",Домашний HD
-https://vitrina-live-cdnvideo.mediavitrina.ru/hls-livef5/ctc-dom/index.m3u8?token=v2.86WVk0x7SY7UVTI70HEBXzOssTez2sf65w6ssNsxGh8.DaeBjI2SZ366oe11ibogoNY7bko_OAZrnMBN_3U08BY.1798818935.5568e9d41965d9eee5f2e6f573ad6731
+https://bl.rutube.ru/livestream/546602986e6a424d74d594876ddb3f04/index.m3u8?s=87QXhhxfh3iIyilx-k4gpg&e=2098216499&scheme=https
+#EXTINF:-1 tvg-id="domashny" tvg-name="Домашний (576p)" tvg-logo="https://i.imgur.com/e8wlMIt.png" group-title="Центральные",Домашний (576p)
+https://flussonic.mkpnet.ru/tv-b515ccce67923f8a/video.m3u8
 #EXTINF:-1 tvg-id="rossia-24" tvg-name="Россия 24 HD" tvg-logo="https://i.imgur.com/tpqsFzm.png" group-title="Центральные",Россия 24 HD
 https://live.smotrim.ru/vgtrk/0/russia24-hd/index.m3u8
 #EXTINF:-1 tvg-id="piatnica" tvg-name="Пятница! HD" tvg-logo="https://i.imgur.com/UfmlXxe.png" group-title="Центральные",Пятница! HD
-https://bl.rutube.ru/livestream/9f87a9a0cecbe773be6fddcbd93585ac/index.m3u8?s=zr_PE2Uti_Xc5Wj5DdLPFw&e=2098214135&scheme=https
+https://bl.rutube.ru/livestream/9f87a9a0cecbe773be6fddcbd93585ac/index.m3u8?s=M5usjhlLMO-lp5KBxKpGaw&e=2098216500&scheme=https
 #EXTINF:-1 tvg-id="tv3-ru" tvg-name="ТВ-3 HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/%D0%A2V3_logo_2023.svg/500px-%D0%A2V3_logo_2023.svg.png" group-title="Центральные",ТВ-3 HD
-https://bl.rutube.ru/livestream/7bf12d9c050f9a7ef3728db5730432ae/index.m3u8?s=Tf8apRiD38hgy7u7v0uGsw&e=2098214136&scheme=https
-#EXTINF:-1 tvg-id="karusel" tvg-name="Карусель HD" tvg-logo="https://i.imgur.com/4wmnx1W.png" group-title="Центральные",Карусель HD
-https://edge06d.mediavitrina.ru/hls-livef7/karuselhd/index.m3u8?token=v2.fRy61ifp4VA7bIsjmaR3LEt_ew9VzqZQZ-7K9C2qHHo.2D8Lfn2VbUKlp7tkmKXtWT9E3KSOCMUF2S18FfEDRik.1798818937.d80a5cec99091acfa07f675c6b9aaac0
+https://bl.rutube.ru/livestream/7bf12d9c050f9a7ef3728db5730432ae/index.m3u8?s=z9-YdSDmQ5cVz0NvocJH8w&e=2098216501&scheme=https
+#EXTINF:-1 tvg-id="karusel" tvg-name="Карусель (576p)" tvg-logo="https://i.imgur.com/4wmnx1W.png" group-title="Центральные",Карусель (576p)
+https://stream.smotrim.ru/hls2/karusel/playlist_3.m3u8
 #EXTINF:-1 tvg-id="zvezda" tvg-name="Звезда HD" tvg-logo="https://i.imgur.com/4PAcpfM.png" group-title="Центральные",Звезда HD
 https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8
-#EXTINF:-1 tvg-id="che" tvg-name="Че (480p)" tvg-logo="https://i.imgur.com/ZOcDGpB.png" group-title="Центральные",Че (480p)
-https://edge05p.mediavitrina.ru/hls-livef6/ctc-che/index.m3u8?token=v2.CglrUhsqB8Xw2O5NVMpsZaO8QlvDOuHyi99q5cq3moc.koFjjlwnakLdrMNuVri3RN7MeMGyMaeaepNfi91bZPo.1798818937.9e5f1dd23d47f87c16883605518a1915
-#EXTINF:-1 tvg-id="yu" tvg-name="Ю HD" tvg-logo="https://iptvx.one/picons/yu.png" group-title="Центральные",Ю HD
-https://cdn-01.bonus-tv.ru/u/index.m3u8
+#EXTINF:-1 tvg-id="che" tvg-name="Че (576p)" tvg-logo="https://i.imgur.com/ZOcDGpB.png" group-title="Центральные",Че (576p)
+https://bl.rutube.ru/livestream/5bbff90167d1b1d88fda92376ec7a651/index.m3u8?s=9rGkp4kVGWLhswVYdMzJLQ&e=2098216502&scheme=https
+#EXTINF:-1 tvg-id="yu" tvg-name="Ю HD" tvg-logo="https://raw.githubusercontent.com/nikolosokin-collab/iptv-m3u/main/logos/yu.png" group-title="Центральные",Ю HD
+https://bl.rutube.ru/livestream/5c9327074e25ca86f3111d4085cbbb65/index.m3u8?s=kpg7KVsKhyuEzbKM7awWhA&e=2098216502&scheme=https
 #EXTINF:-1 tvg-id="2na2" tvg-name="2x2 HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/2x2_TV_Logo.svg/1920px-2x2_TV_Logo.svg.png" group-title="Центральные",2x2 HD
 http://185.23.80.23:8080/2x2/index.m3u8
 #EXTINF:-1 tvg-id="super" tvg-name="Суббота! HD" tvg-logo="https://i.imgur.com/nsk8PpB.png" group-title="Центральные",Суббота! HD
-https://bl.rutube.ru/livestream/310744c10a5809da38aa445c952976da/index.m3u8?s=hLwAmAjHwpWuQqtXKibfjA&e=2098214137&scheme=https
+https://bl.rutube.ru/livestream/310744c10a5809da38aa445c952976da/index.m3u8?s=Cej-JX26zYpPbpJCMwhnyQ&e=2098216502&scheme=https
 #EXTINF:-1 tvg-id="solnce" tvg-name="Солнце (576p)" tvg-logo="https://i.imgur.com/HCefxaK.png" group-title="Центральные",Солнце (576p)
 https://tv.mediacdn.ru/live/solntse/playlist_3000k.m3u8
 #EXTINF:-1 tvg-id="mir" tvg-name="МИР HD" tvg-logo="https://i.imgur.com/L2slsbG.png" group-title="Центральные",МИР HD
 https://hls-mirtv.cdnvideo.ru/mirtv-parampublish/mirtv_2500/playlist.m3u8
 #EXTINF:-1 tvg-id="tnt4" tvg-name="ТНТ4 HD" tvg-logo="https://i.imgur.com/gBokU5i.png" group-title="Центральные",ТНТ4 HD
-https://bl.rutube.ru/livestream/c801a7087e29a097192d74c270fbc6c1/index.m3u8?s=BKkzY21MVcLPFO47WiaYwQ&e=2098214138&scheme=https
+https://bl.rutube.ru/livestream/c801a7087e29a097192d74c270fbc6c1/index.m3u8?s=2-1qil71p04PtO3NZzFR3w&e=2098216503&scheme=https
