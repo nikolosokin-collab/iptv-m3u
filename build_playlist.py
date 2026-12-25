@@ -88,7 +88,7 @@ RT = {
 CHANNELS = [
  ("ChannelOne.ru", "Первый канал HD", "https://i.imgur.com/1IqCGe9.png", ("static", "https://edge02.1internet.tv/dash-live2/streams/1tv-dvr/1tvdash.mpd"), "1280x720 (DASH)", "Официальный поток 1tv.ru"),
  ("Russia1.ru", "Россия 1 HD", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Russia-1.svg/960px-Russia-1.svg.png", ("static", "https://live-gtrk.smotrim.ru/vgtrk/0/russia1-hd/index.m3u8"), "1920x1080", "Официальный «Смотрим» (VGTRK), МСК"),
- ("MatchTV.ru", "МАТЧ! HD", "https://iptvx.one/picons/match-tv.png", ("static", "https://bl.video.matchtv.ru/media/playlist/free_d46d0cf1712c0542ec7fd4f0808f600a_hd/17_89756005/1080/e6bef86de8a133cd7b27deb040758a00/4796141934.m3u8"), "1280x720", "Официальный бесплатный поток matchtv.ru, МСК"),
+ ("MatchTV.ru", "МАТЧ! HD", "https://ngrch.github.io/iptv/logos/match.png", ("static", "https://bl.video.matchtv.ru/media/playlist/free_d46d0cf1712c0542ec7fd4f0808f600a_hd/17_89756005/1080/e6bef86de8a133cd7b27deb040758a00/4796141934.m3u8"), "1280x720", "Официальный бесплатный поток matchtv.ru, МСК"),
  ("NTV.ru", "НТВ HD", "https://i.imgur.com/DtQX5P2.png", ("static", "https://cdn.ntv.ru/ntv0/playlist.m3u8"), "1920x1080", "Официальный CDN НТВ, ntv0 = +0 МСК"),
  ("Channel5.ru", "Пятый канал HD", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/5-tv_logo_%282023%29.svg/960px-5-tv_logo_%282023%29.svg.png", ("mv", "5tv"), "1920x1080", "Официальный поток mediavitrina (5tv.ru); токен ~7 дней"),
  ("TVCentr.ru", "ТВ Центр HD", "https://i.imgur.com/ZP0D6Rd.png", ("mv", "tvc"), "1920x1080", "Официальный поток mediavitrina (tvc.ru/Live); токен ~7 дней"),
@@ -104,7 +104,7 @@ CHANNELS = [
  ("Carousel.ru", "Карусель HD", "https://i.imgur.com/4wmnx1W.png", ("mv", "karusel"), "1920x1080", "Официальный поток mediavitrina (karusel-tv.ru); токен ~7 дней"),
  ("Zvezda.ru", "Звезда HD", "https://i.imgur.com/4PAcpfM.png", ("static", "https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8"), "1920x1080", "Официальный поток телеканала «Звезда»"),
  ("Che.ru", "Че (480p)", "https://i.imgur.com/ZOcDGpB.png", ("mv", "che"), "854x480", "Официальный поток mediavitrina (chetv.ru); токен ~7 дней; максимум 480p"),
- ("U.ru", "Ю HD", "https://upload.wikimedia.org/wikipedia/ru/a/ac/%D0%9B%D0%BE%D0%B3%D0%BE%D1%82%D0%B8%D0%BF_%D1%82%D0%B5%D0%BB%D0%B5%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB%D0%B0_%C2%AB%D0%AE%C2%BB_%28%D1%81_3_%D1%81%D0%B5%D0%BD%D1%82%D1%8F%D0%B1%D1%80%D1%8F_2018_%D0%B3%D0%BE%D0%B4%D0%B0%29.png", ("static", "https://cdn-01.bonus-tv.ru/u/index.m3u8"), "1280x720", "Поток bonus-tv.ru"),
+ ("U.ru", "Ю HD", "https://iptvx.one/picons/yu.png", ("static", "https://cdn-01.bonus-tv.ru/u/index.m3u8"), "1280x720", "Поток bonus-tv.ru"),
  ("2x2.ru", "2x2 HD", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/2x2_TV_Logo.svg/1920px-2x2_TV_Logo.svg.png", ("static", "http://185.23.80.23:8080/2x2/index.m3u8"), "1920x1080", "IPTV-поток 1080p"),
  ("Subbota.ru", "Суббота! HD", "https://i.imgur.com/nsk8PpB.png", ("rt", "subbota"), "1920x1080", "Официальный поток Rutube (прямой эфир Субботы!), МСК"),
  ("Solnce.ru", "Солнце (576p)", "https://i.imgur.com/HCefxaK.png", ("static", "https://tv.mediacdn.ru/live/solntse/playlist_3000k.m3u8"), "1024x576", "CDN mediacdn (Газпром-Медиа)"),
