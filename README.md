@@ -6,7 +6,8 @@ GitHub Actions каждые 6 часов запускает `build_playlist.py`:
 - обновляет токены mediavitrina (Пятый, СТС, РЕН ТВ, Домашний, Карусель, Че, ТВ Центр);
 - обновляет токены Rutube (ТНТ, Пятница!, ТВ-3, Суббота!, ТНТ4);
 - проверяет остальные потоки и при сбое оставляет прежнюю ссылку;
-- коммитит свежие `personal.m3u` и `personal_no_tokens.m3u` обратно в репозиторий.
+- коммитит свежие `personal.m3u` и `personal_no_tokens.m3u` обратно в репозиторий;
+- в шапке плейлиста прописан EPG `x-tvg-url="https://doas.top/epg_lite.xml.gz"` (iptvx.one/EPG_LITE), а `tvg-id` каналов соответствуют ID этого гида (pervy, rossia1, match-tv, ntv, 5kanal-ru, tvcentr, kultura, sts, rentv, otr, tnt, domashny, rossia-24, piatnica, tv3-ru, karusel, zvezda, che, yu, 2na2, super, solnce, mir, tnt4).
 
 В итоге у вас появляется **постоянная ссылка**, которую можно вставить в ТВ-плеер:
 
