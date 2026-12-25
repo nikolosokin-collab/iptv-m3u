@@ -185,15 +185,15 @@ def main():
 
     resolved = {}
     if order:
-        # 6 каналов mediavitrina — важно обновить
-        for tvg_id, key in MV_BY_TVG.items():
-            deadline = t0 + 600
-            u = resolve_via_proxies(order, "mv", key, deadline)
-            if u:
-                resolved[tvg_id] = u
-                print(f"  resolved {tvg_id} via proxy", flush=True)
-            else:
-                print(f"  NOT resolved {tvg_id} (old link kept)", flush=True)
+        # mediavitrina (7 каналов) НЕ обновляем через прокси: токены, выданные
+        # на IP прокси, не работают с IP пользователя (409 Conflict). Их
+        # обновляет локальный скрипт update_and_push.py с российского IP ПК,
+        # а здесь просто сохраняем прежние ссылки из текущего плейлиста.
+        old = build_playlist.read_existing(build_playlist.M3U)
+        for tvg_id in MV_BY_TVG:
+            if old.get(tvg_id):
+                resolved[tvg_id] = old[tvg_id]
+        print("  mediavitrina: keep previous URLs (refreshed locally from RU IP)", flush=True)
         # 5 каналов Rutube (их токены живут до 2036, но если получится — обновим)
         for tvg_id, key in RT_BY_TVG.items():
             deadline = t0 + 720
