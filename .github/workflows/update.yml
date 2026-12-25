@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Rebuild playlist via free RU proxy
+      - name: Rebuild playlist
         run: python ci_update.py
 
       - name: Commit and push changes
