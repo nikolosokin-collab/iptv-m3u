@@ -6,9 +6,10 @@
 
 Что обновляется:
   - токены Rutube: ТНТ, Пятница!, ТВ-3, Суббота!, ТНТ4, Че!, Ю (долгоживущие, до ~2036);
+  - токены mediavitrina (~5–7 дней): Пятый, СТС, РЕН ТВ, Домашний, Карусель (1080p);
   - ссылка ОТР (webcaster, токен ~12 ч);
   - статические ссылки проверяются на доступность (при сбое остаётся прежняя ссылка).
-Бывшие токен-каналы mediavitrina переведены на статические/Rutube-потоки без коротких токенов.
+В GitHub Actions токены mediavitrina, Rutube и ОТР обновляются через RU-прокси.
 Готовые файлы копируются в O:\\ (если диск есть).
 """
 import datetime
@@ -75,25 +76,37 @@ RT = {
     "u": "5c9327074e25ca86f3111d4085cbbb65",
 }
 
+# Официальные потоки mediavitrina (1080p). Токен живёт ~5–7 дней,
+# поэтому ссылку нужно периодически переполучать через API.
+# key: (a, b, application_id, egress_version_id)
+MV = {
+    "5tv": ("tv5", "5tv", "5tv_web", "18724871"),
+    "sts": ("ctc", "ctc", "ctcmedia_web", "18785895"),
+    "rentv": ("nmg", "rentv", "rentv_web", "18797531"),
+    "dom": ("dom", "domashniy", "dom_web", "18724869"),
+    "karusel": ("karusel", "karusel", "ao___karusel____web", "18727003"),
+    "che": ("che", "che", "che_web", "18724867"),
+}
+
 # (tvg-id, display name, logo, source, quality, note)
-# source: ("static", url) | ("rt", key) | ("otr", "")
+# source: ("static", url) | ("rt", key) | ("mv", key) | ("otr", "")
 CHANNELS = [
  ("ChannelOne.ru", "Первый канал HD", "https://i.imgur.com/1IqCGe9.png", ("static", "https://edge02.1internet.tv/dash-live2/streams/1tv-dvr/1tvdash.mpd"), "1280x720 (DASH)", "Официальный поток 1tv.ru"),
  ("Russia1.ru", "Россия 1 HD", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Russia-1.svg/960px-Russia-1.svg.png", ("static", "https://live-gtrk.smotrim.ru/vgtrk/0/russia1-hd/index.m3u8"), "1920x1080", "Официальный «Смотрим» (VGTRK), МСК"),
  ("MatchTV.ru", "МАТЧ! HD", "https://raw.githubusercontent.com/nikolosokin-collab/iptv-m3u/main/logos/match.png", ("static", "https://bl.video.matchtv.ru/media/playlist/free_d46d0cf1712c0542ec7fd4f0808f600a_hd/17_89756005/1080/e6bef86de8a133cd7b27deb040758a00/4796141934.m3u8"), "1280x720", "Официальный бесплатный поток matchtv.ru, МСК"),
  ("NTV.ru", "НТВ HD", "https://i.imgur.com/DtQX5P2.png", ("static", "https://cdn.ntv.ru/ntv0/playlist.m3u8"), "1920x1080", "Официальный CDN НТВ, ntv0 = +0 МСК"),
- ("Channel5.ru", "Пятый канал (576p)", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/5-tv_logo_%282023%29.svg/960px-5-tv_logo_%282023%29.svg.png", ("static", "https://flussonic.mkpnet.ru/tv-a5ff8c7a86c8b951/video.m3u8"), "720x576", "Статический поток (mkpnet), 576p"),
+ ("Channel5.ru", "Пятый канал HD", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/5-tv_logo_%282023%29.svg/960px-5-tv_logo_%282023%29.svg.png", ("mv", "5tv"), "1920x1080", "Официальный поток mediavitrina (5tv.ru); токен ~5–7 дней, обновляется в GitHub Actions через RU-прокси"),
  ("TVCentr.ru", "ТВ Центр HD", "https://i.imgur.com/ZP0D6Rd.png", ("static", "https://fs.uplink.kz/tvc/mono.m3u8?token=onlinetv"), "1920x1080", "Статический поток (uplink.kz), 1080p"),
  ("RussiaK.ru", "Культура HD", "https://i.imgur.com/S12gaLc.png", ("static", "https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8"), "до 1920x1080", "Официальный «Смотрим» (VGTRK), МСК"),
- ("STS.ru", "СТС (576p)", "https://i.imgur.com/y9bpqUD.png", ("static", "http://tshift-1.telecoma.tv/sts/index.m3u8"), "720x576", "Статический поток (telecoma.tv), 576p"),
- ("RENTV.ru", "РЕН ТВ (576p)", "https://i.imgur.com/18TAzYV.png", ("static", "http://185.23.80.23:8080/REN/index.m3u8"), "720x576", "Статический поток, 576p"),
+ ("STS.ru", "СТС HD", "https://i.imgur.com/y9bpqUD.png", ("mv", "sts"), "1920x1080", "Официальный поток mediavitrina (ctc.ru); токен ~5–7 дней, обновляется в GitHub Actions через RU-прокси"),
+ ("RENTV.ru", "РЕН ТВ HD", "https://i.imgur.com/18TAzYV.png", ("mv", "rentv"), "1920x1080", "Официальный поток mediavitrina (ren.tv); токен ~5–7 дней, обновляется в GitHub Actions через RU-прокси"),
  ("OTR.ru", "ОТР HD", "https://i.imgur.com/QyZvT3e.png", ("otr", ""), "1280x720", "Официальный поток otr-online.ru/online (webcaster), МСК; ссылка с токеном ~12 ч, обновляется автоматически"),
  ("TNT.ru", "ТНТ HD", "https://i.imgur.com/1WqIPOB.png", ("rt", "tnt"), "1920x1080", "Официальный поток Rutube (прямой эфир ТНТ), МСК"),
- ("Domashniy.ru", "Домашний (576p)", "https://i.imgur.com/e8wlMIt.png", ("static", "https://flussonic.mkpnet.ru/tv-b515ccce67923f8a/video.m3u8"), "720x576", "Статический поток (mkpnet), 576p"),
+ ("Domashniy.ru", "Домашний HD", "https://i.imgur.com/e8wlMIt.png", ("mv", "dom"), "1920x1080", "Официальный поток mediavitrina (domashniy.ru); токен ~5–7 дней, обновляется в GitHub Actions через RU-прокси"),
  ("Russia24.ru", "Россия 24 HD", "https://i.imgur.com/tpqsFzm.png", ("static", "https://live.smotrim.ru/vgtrk/0/russia24-hd/index.m3u8"), "1920x1080", "Официальный «Смотрим» (VGTRK), МСК"),
  ("Friday.ru", "Пятница! HD", "https://i.imgur.com/UfmlXxe.png", ("rt", "friday"), "1920x1080", "Официальный поток Rutube (прямой эфир Пятницы), МСК"),
  ("TV3.ru", "ТВ-3 HD", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/%D0%A2V3_logo_2023.svg/500px-%D0%A2V3_logo_2023.svg.png", ("rt", "tv3"), "1920x1080", "Официальный поток Rutube (прямой эфир ТВ-3), МСК"),
- ("Carousel.ru", "Карусель (576p)", "https://i.imgur.com/4wmnx1W.png", ("static", "https://stream.smotrim.ru/hls2/karusel/playlist_3.m3u8"), "1024x576", "Официальный «Смотрим» (VGTRK), 576p"),
+ ("Carousel.ru", "Карусель HD", "https://i.imgur.com/4wmnx1W.png", ("mv", "karusel"), "1920x1080", "Официальный поток mediavitrina (karusel-tv.ru); токен ~5–7 дней, обновляется в GitHub Actions через RU-прокси"),
  ("Zvezda.ru", "Звезда HD", "https://i.imgur.com/4PAcpfM.png", ("static", "https://tvchannelstream1.tvzvezda.ru/cdn/tvzvezda/playlist.m3u8"), "1920x1080", "Официальный поток телеканала «Звезда»"),
  ("Che.ru", "Че (576p)", "https://i.imgur.com/ZOcDGpB.png", ("rt", "che"), "1024x576", "Официальный поток Rutube (прямой эфир Че), МСК"),
  ("U.ru", "Ю HD", "https://raw.githubusercontent.com/nikolosokin-collab/iptv-m3u/main/logos/yu.png", ("rt", "u"), "1280x720", "Официальный поток Rutube (прямой эфир Ю), МСК"),
@@ -123,9 +136,10 @@ def fetch(url, headers=None, timeout=20, limit=400000, proxy=None):
         return raw
 
 
-def rt_url(key):
+def rt_url(key, proxy=None):
+    px = PROXY if proxy is None else proxy
     vid = RT[key]
-    js = fetch(f"https://rutube.ru/api/play/options/{vid}/?format=json", {"Referer": "https://rutube.ru/"}, timeout=(12 if PROXY else 20), proxy=PROXY).decode("utf-8", "replace")
+    js = fetch(f"https://rutube.ru/api/play/options/{vid}/?format=json", {"Referer": "https://rutube.ru/"}, timeout=(12 if px else 20), proxy=px).decode("utf-8", "replace")
     js = js.replace("\\u0026", "&").replace("\\/", "/")
     urls = sorted(set(re.findall(r'https?://[^"\\]+?\.m3u8[^"\\]*', js)))
     if not urls:
@@ -133,33 +147,58 @@ def rt_url(key):
     return urls[0]
 
 
-def otr_url():
+def mv_url(key, proxy=None):
+    """Свежая HLS-ссылка официального потока mediavitrina (1080p).
+    Токен в ссылке живёт ~5–7 дней, поэтому переполучается при каждой сборке.
+    Через российский прокси (proxy) API отдаёт рабочий поток; при запросе
+    с зарубежного IP может вернуть geo-заглушку — её отбраковываем."""
+    px = PROXY if proxy is None else proxy
+    a, b, slug, ver = MV[key]
+    api = (f"https://media.mediavitrina.ru/balancer/v3/{a}/{b}/streams.json"
+           f"?application_id={slug}&player_referer_hostname=player.mediavitrina.ru"
+           f"&egress_version_id={ver}")
+    headers = {"Referer": "https://player.mediavitrina.ru/",
+               "Origin": "https://player.mediavitrina.ru"}
+    js = json.loads(fetch(api, headers, timeout=(12 if px else 20), proxy=px).decode("utf-8", "replace"))
+    hls = js.get("hls") or []
+    if not hls:
+        raise RuntimeError("нет hls в ответе mediavitrina")
+    if str(js.get("country", "")).upper() != "RU":
+        raise RuntimeError("mediavitrina выдала поток для не-РФ IP (прокси не в РФ?)")
+    url = hls[0]
+    if "georestrictions" in url:
+        raise RuntimeError("mediavitrina вернула geo-заглушку (прокси не в РФ?)")
+    return url
+
+
+def otr_url(proxy=None):
     """Официальный поток ОТР с otr-online.ru/online (плеер webcaster).
     Ссылка на m3u8 содержит одноразовый токен, живущий ~12 часов, поэтому
     берётся заново при каждой пересборке: страница online -> iframe webcaster ->
     feed/start -> media/start -> m3u8 (до 1280x720, без geo-заглушек)."""
-    t = (15 if PROXY else 20)
-    page = fetch("https://otr-online.ru/online/", timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    px = PROXY if proxy is None else proxy
+    t = (15 if px else 20)
+    page = fetch("https://otr-online.ru/online/", timeout=t, proxy=px).decode("utf-8", "replace")
     m = re.search(r'https://otr\.webcaster\.pro/schedule\?[^"\'\s<>]+', page)
     if not m:
         raise RuntimeError("не найден iframe webcaster на otr-online.ru/online")
     sched_url = _html.unescape(m.group(0))
-    sched = fetch(sched_url, {"Referer": "https://otr-online.ru/"}, timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    sched = fetch(sched_url, {"Referer": "https://otr-online.ru/"}, timeout=t, proxy=px).decode("utf-8", "replace")
     m = re.search(r'https://bl\.webcaster\.pro/feed/start/[^"\'\s<>]+', sched)
     if not m:
         raise RuntimeError("не найден feed/start в webcaster")
     feed_url = _up.unquote(_html.unescape(m.group(0)))
-    feed = fetch(feed_url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    feed = fetch(feed_url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=px).decode("utf-8", "replace")
     m = re.search(r'https://bl\.webcaster\.pro/media/start/[^\]<\s"\']+', feed)
     if not m:
         raise RuntimeError("не найден media/start в feed webcaster")
     media_url = _up.unquote(m.group(0))
-    media = fetch(media_url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    media = fetch(media_url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=px).decode("utf-8", "replace")
     m = re.search(r'https://bl\.webcaster\.pro/media/[^\]<\s"\']+\.m3u8[^\]<\s"\']*', media)
     if not m:
         raise RuntimeError("не найден m3u8 в ответе webcaster")
     url = _html.unescape(_up.unquote(m.group(0)))
-    master = fetch(url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=PROXY).decode("utf-8", "replace")
+    master = fetch(url, {"Referer": "https://otr.webcaster.pro/"}, timeout=t, proxy=px).decode("utf-8", "replace")
     if "#EXTM3U" not in master:
         raise RuntimeError("webcaster вернул не m3u8")
     return url
@@ -207,6 +246,8 @@ def build(verbose=False, resolved=None):
                         msgs.append(f"{name}: источник недоступен ({e})")
             elif kind == "rt":
                 url = resolved.get(tvg_id) or rt_url(val)
+            elif kind == "mv":
+                url = resolved.get(tvg_id) or mv_url(val)
             elif kind == "otr":
                 url = resolved.get(tvg_id) or otr_url()
         except Exception as e:
