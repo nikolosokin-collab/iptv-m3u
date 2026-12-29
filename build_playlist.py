@@ -69,12 +69,12 @@ EPG_IDS = {
 }
 
 RT = {
-    "TNT.ru": "546602986e6a424d74d594876ddb3f04",
+    "tnt": "546602986e6a424d74d594876ddb3f04",
     "friday": "9f87a9a0cecbe773be6fddcbd93585ac",
     "tv3": "7bf12d9c050f9a7ef3728db5730432ae",
     "subbota": "310744c10a5809da38aa445c952976da",
-    "TNT4.ru": "c801a7087e29a097192d74c270fbc6c1",
-    "Che.ru": "5bbff90167d1b1d88fda92376ec7a651",
+    "tnt4": "c801a7087e29a097192d74c270fbc6c1",
+    "che": "5bbff90167d1b1d88fda92376ec7a651",
     "u": "5c9327074e25ca86f3111d4085cbbb65",
 }
 
@@ -83,11 +83,11 @@ RT = {
 # key: (a, b, application_id)
 MV = {
     "5tv": ("tv5", "5tv", "5tv_web"),
-    "STS.ru": ("ctc", "ctc", "ctcmedia_web"),
-    "RENTV.ru": ("nmg", "rentv", "rentv_web"),
+    "sts": ("ctc", "ctc", "ctcmedia_web"),
+    "rentv": ("nmg", "rentv", "rentv_web"),
     "dom": ("dom", "domashniy", "dom_web"),
-    "Carousel.ru": ("karusel", "karusel", "ao___karusel____web"),
-    "Che.ru": ("che", "che", "che_web"),
+    "karusel": ("karusel", "karusel", "ao___karusel____web"),
+    "che": ("che", "che", "che_web"),
 }
 
 # egress_version_id общий для всех каналов mediavitrina и периодически меняется
