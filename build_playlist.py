@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """Полная пересборка personal.m3u и personal_no_tokens.m3u.
 
 Запуск вручную:   python build_playlist.py
@@ -69,12 +69,12 @@ EPG_IDS = {
 }
 
 RT = {
-    "tnt": "546602986e6a424d74d594876ddb3f04",
+    "TNT.ru": "546602986e6a424d74d594876ddb3f04",
     "friday": "9f87a9a0cecbe773be6fddcbd93585ac",
     "tv3": "7bf12d9c050f9a7ef3728db5730432ae",
     "subbota": "310744c10a5809da38aa445c952976da",
-    "tnt4": "c801a7087e29a097192d74c270fbc6c1",
-    "che": "5bbff90167d1b1d88fda92376ec7a651",
+    "TNT4.ru": "c801a7087e29a097192d74c270fbc6c1",
+    "Che.ru": "5bbff90167d1b1d88fda92376ec7a651",
     "u": "5c9327074e25ca86f3111d4085cbbb65",
 }
 
@@ -83,11 +83,11 @@ RT = {
 # key: (a, b, application_id)
 MV = {
     "5tv": ("tv5", "5tv", "5tv_web"),
-    "sts": ("ctc", "ctc", "ctcmedia_web"),
-    "rentv": ("nmg", "rentv", "rentv_web"),
+    "STS.ru": ("ctc", "ctc", "ctcmedia_web"),
+    "RENTV.ru": ("nmg", "rentv", "rentv_web"),
     "dom": ("dom", "domashniy", "dom_web"),
-    "karusel": ("karusel", "karusel", "ao___karusel____web"),
-    "che": ("che", "che", "che_web"),
+    "Carousel.ru": ("karusel", "karusel", "ao___karusel____web"),
+    "Che.ru": ("che", "che", "che_web"),
 }
 
 # egress_version_id общий для всех каналов mediavitrina и периодически меняется
@@ -101,19 +101,19 @@ _MV_EGRESS_LOCK = threading.Lock()
 # Запасные ссылки для токен-каналов: если обновить ссылку не удалось и в
 # прежнем плейлисте канала нет, канал всё равно остаётся в списке (24 канала).
 FALLBACK = {
-    "5kanal-ru": "https://edge05p.mediavitrina.ru/hls-livef7/5tv/index.m3u8?token=v2.fjP68Y9emRbzd4jjza1RxSSPgVH7CcGoURmYwCm_53U.5EnGiphVSWBTdYJPqrCuogUMkikLwp6i9eIM8P59g2Q.1799176892.c0bcf9e83f2131936e3ff00d1fca2cc0",
-    "sts": "https://edge08d.mediavitrina.ru/hls-livef5/ctc/index.m3u8?token=v2.zoJko__DMGPAdTvSDRS3LiCRpcWJQj0ICip1kq8ama4.dNXyfcdTE9iE95sKsLO_O6UkEGDTMRxSWGjG5Rv17iY.1799176893.08fae2104920eff3ada3961523cfbf10",
-    "rentv": "https://edge03p.mediavitrina.ru/hls-livef5/ren-tv/index.m3u8?token=v2.V1Ok0RaQ-cwsNJNucK1o4C9BUhLzYdn9CbqjbjUKaTA.CdBjevPPsBlIbfWnbPgyuMfMSM1WwfuiTy-ogBKVhYU.1799176893.d71d7904844055ea0a66f88b91efc35d",
-    "otr": "https://bl.webcaster.pro/media/start/free_b21cbfeec1a09d5cc81f1d784c3cf5f4/5_2972636396/c871be5ae4090653226dbb2b2df499ba/1798615294.m3u8?sr=65&seek=1798568400&",
-    "tnt": "https://bl.rutube.ru/livestream/546602986e6a424d74d594876ddb3f04/index.m3u8?s=SH7U6Jm6Hhc9WZRfsm3bwQ&e=2098572094&scheme=https",
-    "domashny": "https://edge06d.mediavitrina.ru/hls-livef5/ctc-dom/index.m3u8?token=v2.OTUrb1Q8zEj72VCfiIQM_fM3gKE8z1_Rl2h-epN-qU4.aiSbRGtcUQGlurrI7hA11l7ADzL25iq1Cw4a0XQiVPw.1799176895.01b62daed0ad84521140d66862c3f174",
-    "piatnica": "https://bl.rutube.ru/livestream/9f87a9a0cecbe773be6fddcbd93585ac/index.m3u8?s=7bNXCTWu8opTrLKJteEaTg&e=2098572095&scheme=https",
-    "tv3-ru": "https://bl.rutube.ru/livestream/7bf12d9c050f9a7ef3728db5730432ae/index.m3u8?s=UHAbz8hUYtyt9Cv7zAs25w&e=2098572096&scheme=https",
-    "karusel": "https://edge04p.mediavitrina.ru/hls-livef8/karuselhd/index.m3u8?token=v2.7ia-o9z1BfFSySIl7u8BS3lFkz2rQcnyg5js_SKu4Y0.vdJKFA1_hMwtXBUg6YSq8gwAhKMA6iqelEAaAen9a7Y.1799176896.565827f015fa6c7a6d538c6054dd02b3",
-    "che": "https://bl.rutube.ru/livestream/5bbff90167d1b1d88fda92376ec7a651/index.m3u8?s=tJrqPVtchFd9AD_jmANRHA&e=2098572096&scheme=https",
-    "yu": "https://bl.rutube.ru/livestream/5c9327074e25ca86f3111d4085cbbb65/index.m3u8?s=X9K0y8ZXR2BCkS6zCBt01Q&e=2098572097&scheme=https",
-    "super": "https://bl.rutube.ru/livestream/310744c10a5809da38aa445c952976da/index.m3u8?s=4VF6Ha-UG76DbaOAZlQ7jQ&e=2098572097&scheme=https",
-    "tnt4": "https://bl.rutube.ru/livestream/c801a7087e29a097192d74c270fbc6c1/index.m3u8?s=e4X9Hjw_tnY8GAHjyOoQ_g&e=2098572097&scheme=https",
+    "Channel5.ru": "https://edge05p.mediavitrina.ru/hls-livef7/5tv/index.m3u8?token=v2.fjP68Y9emRbzd4jjza1RxSSPgVH7CcGoURmYwCm_53U.5EnGiphVSWBTdYJPqrCuogUMkikLwp6i9eIM8P59g2Q.1799176892.c0bcf9e83f2131936e3ff00d1fca2cc0",
+    "STS.ru": "https://edge08d.mediavitrina.ru/hls-livef5/ctc/index.m3u8?token=v2.zoJko__DMGPAdTvSDRS3LiCRpcWJQj0ICip1kq8ama4.dNXyfcdTE9iE95sKsLO_O6UkEGDTMRxSWGjG5Rv17iY.1799176893.08fae2104920eff3ada3961523cfbf10",
+    "RENTV.ru": "https://edge03p.mediavitrina.ru/hls-livef5/ren-tv/index.m3u8?token=v2.V1Ok0RaQ-cwsNJNucK1o4C9BUhLzYdn9CbqjbjUKaTA.CdBjevPPsBlIbfWnbPgyuMfMSM1WwfuiTy-ogBKVhYU.1799176893.d71d7904844055ea0a66f88b91efc35d",
+    "OTR.ru": "https://bl.webcaster.pro/media/start/free_b21cbfeec1a09d5cc81f1d784c3cf5f4/5_2972636396/c871be5ae4090653226dbb2b2df499ba/1798615294.m3u8?sr=65&seek=1798568400&",
+    "TNT.ru": "https://bl.rutube.ru/livestream/546602986e6a424d74d594876ddb3f04/index.m3u8?s=SH7U6Jm6Hhc9WZRfsm3bwQ&e=2098572094&scheme=https",
+    "Domashniy.ru": "https://edge06d.mediavitrina.ru/hls-livef5/ctc-dom/index.m3u8?token=v2.OTUrb1Q8zEj72VCfiIQM_fM3gKE8z1_Rl2h-epN-qU4.aiSbRGtcUQGlurrI7hA11l7ADzL25iq1Cw4a0XQiVPw.1799176895.01b62daed0ad84521140d66862c3f174",
+    "Friday.ru": "https://bl.rutube.ru/livestream/9f87a9a0cecbe773be6fddcbd93585ac/index.m3u8?s=7bNXCTWu8opTrLKJteEaTg&e=2098572095&scheme=https",
+    "TV3.ru": "https://bl.rutube.ru/livestream/7bf12d9c050f9a7ef3728db5730432ae/index.m3u8?s=UHAbz8hUYtyt9Cv7zAs25w&e=2098572096&scheme=https",
+    "Carousel.ru": "https://edge04p.mediavitrina.ru/hls-livef8/karuselhd/index.m3u8?token=v2.7ia-o9z1BfFSySIl7u8BS3lFkz2rQcnyg5js_SKu4Y0.vdJKFA1_hMwtXBUg6YSq8gwAhKMA6iqelEAaAen9a7Y.1799176896.565827f015fa6c7a6d538c6054dd02b3",
+    "Che.ru": "https://bl.rutube.ru/livestream/5bbff90167d1b1d88fda92376ec7a651/index.m3u8?s=tJrqPVtchFd9AD_jmANRHA&e=2098572096&scheme=https",
+    "U.ru": "https://bl.rutube.ru/livestream/5c9327074e25ca86f3111d4085cbbb65/index.m3u8?s=X9K0y8ZXR2BCkS6zCBt01Q&e=2098572097&scheme=https",
+    "Subbota.ru": "https://bl.rutube.ru/livestream/310744c10a5809da38aa445c952976da/index.m3u8?s=4VF6Ha-UG76DbaOAZlQ7jQ&e=2098572097&scheme=https",
+    "TNT4.ru": "https://bl.rutube.ru/livestream/c801a7087e29a097192d74c270fbc6c1/index.m3u8?s=e4X9Hjw_tnY8GAHjyOoQ_g&e=2098572097&scheme=https",
 }
 
 # (tvg-id, display name, logo, source, quality, note)
