@@ -127,29 +127,40 @@ def get_candidates():
     return out
 
 
-def test_proxy(proxy):
-    """Возвращает (rutube_ok, mediavitrina_ok)."""
+def _rt_check(proxy):
     try:
-        st, body = proxy_fetch(proxy, RT_TEST)
-        rt_ok = st == 200 and "m3u8" in body
+        st, body = proxy_fetch(proxy, RT_TEST, timeout=7)
+        return st == 200 and "m3u8" in body
     except Exception:
-        rt_ok = False
+        return False
+
+
+def _mv_check(proxy):
     try:
         build_playlist.mv_url(MV_TEST_KEY, proxy=proxy)
-        mv_ok = True
+        return True
     except Exception:
-        mv_ok = False
-    return rt_ok, mv_ok
+        return False
+
+
+def test_proxy(proxy):
+    """Возвращает (rutube_ok, mediavitrina_ok); проверки идут параллельно."""
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        fr = ex.submit(_rt_check, proxy)
+        fm = ex.submit(_mv_check, proxy)
+        return fr.result(), fm.result()
 
 
 def resolve_via_proxies(proxies, kind, key, deadline, rounds=3):
-    """Пытается получить ссылку для канала через прокси по очереди (несколько кругов)."""
+    """Пытается получить ссылку для канала через прокси по очереди (несколько кругов).
+    В первом круге сохраняется порядок (сначала уже проверенные рабочие прокси)."""
     if not proxies:
         return None
-    proxies = list(proxies)
-    for _ in range(rounds):
-        random.shuffle(proxies)
-        for cand in proxies:
+    order = list(proxies)
+    for rnd in range(rounds):
+        if rnd:
+            random.shuffle(order)
+        for cand in order:
             if time.time() > deadline:
                 return None
             try:
@@ -166,6 +177,12 @@ def resolve_via_proxies(proxies, kind, key, deadline, rounds=3):
 
 def main():
     t0 = time.time()
+    # Актуальный egress_version_id mediavitrina (иначе API отвечает HTTP 409)
+    try:
+        ver = build_playlist.refresh_mv_egress()
+        print(f"mediavitrina egress_version_id: {ver}", flush=True)
+    except Exception as e:
+        print(f"mediavitrina egress discovery failed: {e}", flush=True)
     cands = get_candidates()
     print(f"RU proxy candidates: {len(cands)}", flush=True)
     # сначала seed-прокси, потом перемешанные свежие
@@ -190,25 +207,36 @@ def main():
                     working_mv.append(proxy)
                     print(f"  proxy ok (mediavitrina): {proxy}", flush=True)
         if ((len(working_rt) >= 4 and len(working_mv) >= 4)
-                or time.time() - t0 > 170 or tested >= 168):
+                or time.time() - t0 > 220 or tested >= len(cands)):
             break
     print(f"proxy test done in {time.time()-t0:.0f}s (tested {tested}): "
           f"rutube={len(working_rt)}, mediavitrina={len(working_mv)}", flush=True)
 
     resolved = {}
+    # Rutube (7 каналов; токены долгоживущие) — параллельно, чтобы уложиться в лимит
     if working_rt:
-        # Rutube (7 каналов; токены долгоживущие, обновляем при возможности)
-        for tvg_id, key in RT_BY_TVG.items():
-            deadline = min(t0 + 600, time.time() + 60)
-            u = resolve_via_proxies(working_rt, "rt", key, deadline)
-            if u:
-                resolved[tvg_id] = u
-                print(f"  resolved {tvg_id} via proxy (Rutube)", flush=True)
+        rt_deadline = min(t0 + 540, time.time() + 150)
+        with ThreadPoolExecutor(max_workers=len(RT_BY_TVG)) as ex:
+            futs = {
+                ex.submit(resolve_via_proxies, working_rt, "rt", key, rt_deadline): (tvg_id, key)
+                for tvg_id, key in RT_BY_TVG.items()
+            }
+            for fut in as_completed(futs):
+                tvg_id, key = futs[fut]
+                try:
+                    u = fut.result()
+                except Exception:
+                    u = None
+                if u:
+                    resolved[tvg_id] = u
+                    print(f"  resolved {tvg_id} via proxy (Rutube)", flush=True)
+                else:
+                    print(f"  rutube {tvg_id}: не удалось обновить (останется прежняя/запасная ссылка)", flush=True)
     # mediavitrina (5 каналов, официальные 1080p): пробуем параллельно,
     # чтобы медленные/нестабильные прокси не растягивали запуск.
     mv_candidates = list(dict.fromkeys(working_mv + working_rt))
     if mv_candidates:
-        mv_deadline = min(t0 + 720, time.time() + 150)
+        mv_deadline = min(t0 + 720, time.time() + 180)
         with ThreadPoolExecutor(max_workers=len(MV_BY_TVG)) as ex:
             futs = {
                 ex.submit(resolve_via_proxies, mv_candidates, "mv", key, mv_deadline): (tvg_id, key)
@@ -229,7 +257,7 @@ def main():
         print("  mediavitrina: рабочих прокси не найдено, пробуем напрямую при сборке", flush=True)
     # ОТР (webcaster, токен ~12 ч)
     if working_rt:
-        deadline = min(t0 + 840, time.time() + 150)
+        deadline = min(t0 + 780, time.time() + 120)
         u = resolve_via_proxies(working_rt, "otr", "", deadline)
         if u:
             resolved["OTR.ru"] = u

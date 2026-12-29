@@ -20,6 +20,8 @@ import os
 import re
 import ssl
 import sys
+import threading
+import urllib.error
 import urllib.parse as _up
 import urllib.request
 
@@ -78,14 +80,40 @@ RT = {
 
 # Официальные потоки mediavitrina (1080p). Токен живёт ~5–7 дней,
 # поэтому ссылку нужно периодически переполучать через API.
-# key: (a, b, application_id, egress_version_id)
+# key: (a, b, application_id)
 MV = {
-    "5tv": ("tv5", "5tv", "5tv_web", "18724871"),
-    "sts": ("ctc", "ctc", "ctcmedia_web", "18785895"),
-    "rentv": ("nmg", "rentv", "rentv_web", "18797531"),
-    "dom": ("dom", "domashniy", "dom_web", "18724869"),
-    "karusel": ("karusel", "karusel", "ao___karusel____web", "18727003"),
-    "che": ("che", "che", "che_web", "18724867"),
+    "5tv": ("tv5", "5tv", "5tv_web"),
+    "sts": ("ctc", "ctc", "ctcmedia_web"),
+    "rentv": ("nmg", "rentv", "rentv_web"),
+    "dom": ("dom", "domashniy", "dom_web"),
+    "karusel": ("karusel", "karusel", "ao___karusel____web"),
+    "che": ("che", "che", "che_web"),
+}
+
+# egress_version_id общий для всех каналов mediavitrina и периодически меняется
+# (при устаревшем значении API отвечает HTTP 409). Значение обновляется
+# автоматически из player.html, а константа ниже — запасной вариант.
+MV_EGRESS = "19102139"
+MV_PLAYER_URL = ("https://player.mediavitrina.ru/karusel/karusel/"
+                 "ao___karusel____web/67ad9799d21cf/player.html")
+_MV_EGRESS_LOCK = threading.Lock()
+
+# Запасные ссылки для токен-каналов: если обновить ссылку не удалось и в
+# прежнем плейлисте канала нет, канал всё равно остаётся в списке (24 канала).
+FALLBACK = {
+    "5kanal-ru": "https://edge05p.mediavitrina.ru/hls-livef7/5tv/index.m3u8?token=v2.fjP68Y9emRbzd4jjza1RxSSPgVH7CcGoURmYwCm_53U.5EnGiphVSWBTdYJPqrCuogUMkikLwp6i9eIM8P59g2Q.1799176892.c0bcf9e83f2131936e3ff00d1fca2cc0",
+    "sts": "https://edge08d.mediavitrina.ru/hls-livef5/ctc/index.m3u8?token=v2.zoJko__DMGPAdTvSDRS3LiCRpcWJQj0ICip1kq8ama4.dNXyfcdTE9iE95sKsLO_O6UkEGDTMRxSWGjG5Rv17iY.1799176893.08fae2104920eff3ada3961523cfbf10",
+    "rentv": "https://edge03p.mediavitrina.ru/hls-livef5/ren-tv/index.m3u8?token=v2.V1Ok0RaQ-cwsNJNucK1o4C9BUhLzYdn9CbqjbjUKaTA.CdBjevPPsBlIbfWnbPgyuMfMSM1WwfuiTy-ogBKVhYU.1799176893.d71d7904844055ea0a66f88b91efc35d",
+    "otr": "https://bl.webcaster.pro/media/start/free_b21cbfeec1a09d5cc81f1d784c3cf5f4/5_2972636396/c871be5ae4090653226dbb2b2df499ba/1798615294.m3u8?sr=65&seek=1798568400&",
+    "tnt": "https://bl.rutube.ru/livestream/546602986e6a424d74d594876ddb3f04/index.m3u8?s=SH7U6Jm6Hhc9WZRfsm3bwQ&e=2098572094&scheme=https",
+    "domashny": "https://edge06d.mediavitrina.ru/hls-livef5/ctc-dom/index.m3u8?token=v2.OTUrb1Q8zEj72VCfiIQM_fM3gKE8z1_Rl2h-epN-qU4.aiSbRGtcUQGlurrI7hA11l7ADzL25iq1Cw4a0XQiVPw.1799176895.01b62daed0ad84521140d66862c3f174",
+    "piatnica": "https://bl.rutube.ru/livestream/9f87a9a0cecbe773be6fddcbd93585ac/index.m3u8?s=7bNXCTWu8opTrLKJteEaTg&e=2098572095&scheme=https",
+    "tv3-ru": "https://bl.rutube.ru/livestream/7bf12d9c050f9a7ef3728db5730432ae/index.m3u8?s=UHAbz8hUYtyt9Cv7zAs25w&e=2098572096&scheme=https",
+    "karusel": "https://edge04p.mediavitrina.ru/hls-livef8/karuselhd/index.m3u8?token=v2.7ia-o9z1BfFSySIl7u8BS3lFkz2rQcnyg5js_SKu4Y0.vdJKFA1_hMwtXBUg6YSq8gwAhKMA6iqelEAaAen9a7Y.1799176896.565827f015fa6c7a6d538c6054dd02b3",
+    "che": "https://bl.rutube.ru/livestream/5bbff90167d1b1d88fda92376ec7a651/index.m3u8?s=tJrqPVtchFd9AD_jmANRHA&e=2098572096&scheme=https",
+    "yu": "https://bl.rutube.ru/livestream/5c9327074e25ca86f3111d4085cbbb65/index.m3u8?s=X9K0y8ZXR2BCkS6zCBt01Q&e=2098572097&scheme=https",
+    "super": "https://bl.rutube.ru/livestream/310744c10a5809da38aa445c952976da/index.m3u8?s=4VF6Ha-UG76DbaOAZlQ7jQ&e=2098572097&scheme=https",
+    "tnt4": "https://bl.rutube.ru/livestream/c801a7087e29a097192d74c270fbc6c1/index.m3u8?s=e4X9Hjw_tnY8GAHjyOoQ_g&e=2098572097&scheme=https",
 }
 
 # (tvg-id, display name, logo, source, quality, note)
@@ -147,28 +175,93 @@ def rt_url(key, proxy=None):
     return urls[0]
 
 
+def _mv_egress_from_text(text):
+    m = re.search(r'egress_version_id=(\d+)', text)
+    return m.group(1) if m else None
+
+
+def _discover_mv_egress(proxy=None):
+    """Ищет актуальный egress_version_id в плеере mediavitrina."""
+    px = PROXY if proxy is None else proxy
+    tmo = 12 if px else 20
+    ref = {"Referer": "https://www.karusel-tv.ru/"}
+    player_urls = [MV_PLAYER_URL]
+    errors = []
+    for use_px in ([px, None] if px else [None]):
+        # 1) известная страница плеера
+        for u in list(player_urls):
+            try:
+                t = fetch(u, ref, timeout=tmo, proxy=use_px).decode("utf-8", "replace")
+                ver = _mv_egress_from_text(t)
+                if ver:
+                    return ver
+                errors.append(f"{u}: egress_version_id не найден")
+            except Exception as e:
+                errors.append(f"{u}: {e}")
+        # 2) страница Карусели -> livetv2.min.js -> актуальный player.html
+        try:
+            home = fetch("https://www.karusel-tv.ru/", timeout=tmo, proxy=use_px).decode("utf-8", "replace")
+            m = re.search(r'(["\'])([^"\']*livetv2\.min\.js[^"\']*)\1', home)
+            if m:
+                js_url = _up.urljoin("https://www.karusel-tv.ru/", _html.unescape(m.group(2)))
+                js = fetch(js_url, {"Referer": "https://www.karusel-tv.ru/"}, timeout=tmo, proxy=use_px).decode("utf-8", "replace")
+                pm = re.search(r'https://player\.mediavitrina\.ru/[^"\'\s<>]+/player\.html', js)
+                if pm and pm.group(0) not in player_urls:
+                    player_urls.append(pm.group(0))
+                    t = fetch(pm.group(0), ref, timeout=tmo, proxy=use_px).decode("utf-8", "replace")
+                    ver = _mv_egress_from_text(t)
+                    if ver:
+                        return ver
+            errors.append("не найден актуальный player.html на karusel-tv.ru")
+        except Exception as e:
+            errors.append(f"karusel-tv.ru: {e}")
+    raise RuntimeError("не удалось определить egress_version_id mediavitrina: " + "; ".join(errors[-3:]))
+
+
+def refresh_mv_egress(proxy=None, stale=None):
+    """Обновляет глобальный MV_EGRESS (потокобезопасно)."""
+    global MV_EGRESS
+    with _MV_EGRESS_LOCK:
+        if stale is not None and MV_EGRESS != stale:
+            return MV_EGRESS
+        ver = _discover_mv_egress(proxy=proxy)
+        if ver:
+            MV_EGRESS = ver
+        return MV_EGRESS
+
+
 def mv_url(key, proxy=None):
     """Свежая HLS-ссылка официального потока mediavitrina (1080p).
     Токен в ссылке живёт ~5–7 дней, поэтому переполучается при каждой сборке.
     Через российский прокси (proxy) API отдаёт рабочий поток; при запросе
-    с зарубежного IP может вернуть geo-заглушку — её отбраковываем."""
+    с зарубежного IP может вернуть geo-заглушку — её отбраковываем.
+    При HTTP 409 (устарел egress_version_id) версия обновляется и запрос повторяется."""
     px = PROXY if proxy is None else proxy
-    a, b, slug, ver = MV[key]
-    api = (f"https://media.mediavitrina.ru/balancer/v3/{a}/{b}/streams.json"
-           f"?application_id={slug}&player_referer_hostname=player.mediavitrina.ru"
-           f"&egress_version_id={ver}")
+    a, b, slug = MV[key]
     headers = {"Referer": "https://player.mediavitrina.ru/",
                "Origin": "https://player.mediavitrina.ru"}
-    js = json.loads(fetch(api, headers, timeout=(12 if px else 20), proxy=px).decode("utf-8", "replace"))
-    hls = js.get("hls") or []
-    if not hls:
-        raise RuntimeError("нет hls в ответе mediavitrina")
-    if str(js.get("country", "")).upper() != "RU":
-        raise RuntimeError("mediavitrina выдала поток для не-РФ IP (прокси не в РФ?)")
-    url = hls[0]
-    if "georestrictions" in url:
-        raise RuntimeError("mediavitrina вернула geo-заглушку (прокси не в РФ?)")
-    return url
+    for attempt in range(2):
+        ver = MV_EGRESS
+        api = (f"https://media.mediavitrina.ru/balancer/v3/{a}/{b}/streams.json"
+               f"?application_id={slug}&player_referer_hostname=player.mediavitrina.ru"
+               f"&egress_version_id={ver}")
+        try:
+            js = json.loads(fetch(api, headers, timeout=(12 if px else 20), proxy=px).decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            if e.code == 409 and attempt == 0:
+                refresh_mv_egress(proxy=px, stale=ver)
+                continue
+            raise
+        hls = js.get("hls") or []
+        if not hls:
+            raise RuntimeError("нет hls в ответе mediavitrina")
+        if str(js.get("country", "")).upper() != "RU":
+            raise RuntimeError("mediavitrina выдала поток для не-РФ IP (прокси не в РФ?)")
+        url = hls[0]
+        if "georestrictions" in url:
+            raise RuntimeError("mediavitrina вернула geo-заглушку (прокси не в РФ?)")
+        return url
+    raise RuntimeError("mediavitrina: не удалось подобрать egress_version_id")
 
 
 def otr_url(proxy=None):
@@ -231,28 +324,33 @@ def build(verbose=False, resolved=None):
     for tvg_id, name, logo, src, quality, note in CHANNELS:
         kind, val = src
         url = None
-        try:
-            if kind == "static":
-                # проверяем доступность; если сервер молчит — пробуем прежнюю ссылку
-                try:
-                    fetch(val, limit=2048, timeout=10)
+        if kind == "static":
+            # проверяем доступность; если сервер молчит — пробуем прежнюю ссылку
+            try:
+                fetch(val, limit=2048, timeout=10)
+                url = val
+            except Exception as e:
+                if old.get(tvg_id):
+                    url = old[tvg_id]
+                    msgs.append(f"{name}: источник недоступен ({e}), оставлена прежняя ссылка")
+                else:
                     url = val
-                except Exception as e:
-                    if old.get(tvg_id):
-                        url = old[tvg_id]
-                        msgs.append(f"{name}: источник недоступен ({e}), оставлена прежняя ссылка")
-                    else:
-                        url = val
-                        msgs.append(f"{name}: источник недоступен ({e})")
-            elif kind == "rt":
-                url = resolved.get(tvg_id) or rt_url(val)
-            elif kind == "mv":
-                url = resolved.get(tvg_id) or mv_url(val)
-            elif kind == "otr":
-                url = resolved.get(tvg_id) or otr_url()
-        except Exception as e:
-            url = old.get(tvg_id)
-            msgs.append(f"{name}: ошибка обновления ({e})" + (", оставлена прежняя ссылка" if url else ""))
+                    msgs.append(f"{name}: источник недоступен ({e})")
+        else:
+            try:
+                if kind == "rt":
+                    url = resolved.get(tvg_id) or rt_url(val)
+                elif kind == "mv":
+                    url = resolved.get(tvg_id) or mv_url(val)
+                elif kind == "otr":
+                    url = resolved.get(tvg_id) or otr_url()
+            except Exception as e:
+                url = old.get(tvg_id) or FALLBACK.get(tvg_id)
+                msgs.append(f"{name}: ошибка обновления ({e})" +
+                            (", оставлена прежняя ссылка" if old.get(tvg_id) and url == old.get(tvg_id)
+                             else (", взята запасная ссылка" if url else "")))
+        if not url:
+            url = FALLBACK.get(tvg_id)
         if not url:
             msgs.append(f"{name}: НЕТ ссылки — канал пропущен")
             continue
@@ -263,6 +361,9 @@ def build(verbose=False, resolved=None):
         if verbose:
             print("ok", name, flush=True)
 
+    got = (len(m3u) - 1) // 2
+    if got != len(CHANNELS):
+        raise RuntimeError(f"Собрано {got} из {len(CHANNELS)} каналов — плейлист не записан")
     with open(M3U, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(m3u) + "\n")
     with open(NO_TOKENS, "w", encoding="utf-8", newline="\n") as f:
